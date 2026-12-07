@@ -112,6 +112,20 @@ input{
 const AI_ENDPOINT = "https://mahboob-jarvis-ai.mahboobrcb74.workers.dev";
 
 let chatHistory = [];
+  let jarvisMemory = JSON.parse(localStorage.getItem("jarvisMemory") || "[]");
+
+function saveMemory(user, assistant) {
+  jarvisMemory.push({
+    user: user,
+    assistant: assistant
+  });
+
+  if (jarvisMemory.length > 30) {
+    jarvisMemory.shift();
+  }
+
+  localStorage.setItem("jarvisMemory", JSON.stringify(jarvisMemory));
+}
 let continuousMode = false;
 let processing = false;
 let activeRecognition = null;
@@ -228,15 +242,17 @@ async function answer(text) {
     "JARVIS is thinking...";
 
   try {
+    saveMemory(text, reply);
     const res = await fetch(AI_ENDPOINT, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        message: text,
-        history: chatHistory.slice(-8)
-      })
+  message: text,
+  history: chatHistory.slice(-8),
+  memory: jarvisMemory
+})
     });
 
     const data = await res.json();
@@ -246,11 +262,17 @@ async function answer(text) {
     }
 
     const reply = data.reply;
+saveMemory(text, reply);
 
-    chatHistory.push(
-      { role: "user", text: text },
-      { role: "model", text: reply }
-    );
+chatHistory.push({
+  role: "user",
+  parts: [{ text: text }]
+});
+
+chatHistory.push({
+  role: "model",
+  parts: [{ text: reply }]
+});
 
     document.getElementById("reply").innerText = reply;
 
