@@ -115,27 +115,53 @@ function speak(text){
   speechSynthesis.speak(voice);
 }
 
-function answer(text){
-  let msg=text.toLowerCase();
-  let response="I heard you, Mahboob. Online AI connection is coming soon.";
+  
+const AI_ENDPOINT = "https://mahboob-jarvis-ai.mahboobrcb74.workers.dev";
+const chatHistory = [];
 
-  if(msg.includes("hello") || msg.includes("नमस्ते") || msg.includes("हेलो")){
-    response="Hello Mahboob! How can I help you today?";
-  }
-  else if(msg.includes("नाम") || msg.includes("name")){
-    response="My name is Mahboob JARVIS. Your personal assistant.";
-  }
-  else if(msg.includes("समय") || msg.includes("time")){
-    response="The current time is "+new Date().toLocaleTimeString();
-  }
-  else if(msg.includes("कैसे हो") || msg.includes("how are you")){
-    response="I am working perfectly, Mahboob!";
-  }
+async function answer(text) {
+  document.getElementById("status").innerText = "● THINKING...";
+  document.getElementById("reply").innerText = "JARVIS is thinking...";
 
-  document.getElementById("reply").innerText=response;
-  speak(response);
+  try {
+    const res = await fetch(AI_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: text,
+        history: chatHistory.slice(-8)
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || "AI error");
+    }
+
+    const reply = data.reply;
+
+    chatHistory.push(
+      { role: "user", text: text },
+      { role: "model", text: reply }
+    );
+
+    document.getElementById("reply").innerText = reply;
+    speak(reply);
+
+    document.getElementById("status").innerText = "● SYSTEM ONLINE";
+
+  } catch (err) {
+    document.getElementById("reply").innerText =
+      "AI connection error. Check Worker settings.";
+
+    document.getElementById("status").innerText =
+      "● CONNECTION ERROR";
+  }
 }
-
+  
 function startListening(){
   const SpeechRecognition=window.SpeechRecognition || window.webkitSpeechRecognition;
 
