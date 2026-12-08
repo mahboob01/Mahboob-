@@ -247,8 +247,9 @@ async function answer(text) {
 
   document.getElementById("reply").innerText =
     "JARVIS is thinking...";
-
+  
   try {
+    const startTime = Date.now();
     const res = await fetch(AI_ENDPOINT, { 
       method: "POST",
       headers: {
@@ -262,6 +263,7 @@ async function answer(text) {
     });
 
     const data = await res.json();
+    console.log("AI Response Time:", Date.now() - startTime, "ms");
 
     if (!res.ok) {
       throw new Error(data.error || "AI error");
