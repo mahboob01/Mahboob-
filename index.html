@@ -284,7 +284,9 @@ chatHistory.push({
   parts: [{ text: reply }]
 });
 
-    document.getElementById("reply").innerText = reply;
+    document.getElementById("reply").innerText =
+  "AI took " + (elapsed / 1000).toFixed(2) +
+  " seconds\n\n" + reply;
 
     document.getElementById("status").innerText =
       "● JARVIS SPEAKING";
