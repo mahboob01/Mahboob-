@@ -263,7 +263,8 @@ async function answer(text) {
     });
 
     const data = await res.json();
-    console.log("AI Response Time:", Date.now() - startTime, "ms");
+    document.getElementById("status").innerText =
+  "● AI TIME: " + (Date.now() - startTime) + " ms";
 
     if (!res.ok) {
       throw new Error(data.error || "AI error");
