@@ -212,14 +212,13 @@ recognition.maxAlternatives = 1;
   recognition.onresult = (event) => {
     let text = event.results[0][0].transcript.trim();
 
-if (!text.toLowerCase().includes("jarvis")) return;
+let text = event.results[0][0].transcript.trim();
 
-text = text.replace(/jarvis/i, "").trim();
+if (text.length < 3) return;
 
-if (text.length < 2) {
-  speak("Yes, I am listening");
-  return;
-}
+document.getElementById("userText").innerText = text;
+
+answer(text);
 
 document.getElementById("userText").innerText = text;
 
