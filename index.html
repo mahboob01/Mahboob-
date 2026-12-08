@@ -112,6 +112,12 @@ input{
 const AI_ENDPOINT = "https://mahboob-jarvis-ai.mahboobrcb74.workers.dev";
 
 let chatHistory = [];
+  function googleSearch(query) {
+  window.open(
+    "https://www.google.com/search?q=" + encodeURIComponent(query),
+    "_blank"
+  );
+  }
   let jarvisMemory = JSON.parse(localStorage.getItem("jarvisMemory") || "[]");
 
 function saveMemory(user, assistant) {
@@ -233,6 +239,13 @@ function beginListeningCycle() {
 
 async function answer(text) {
   if (processing) return;
+  if (/^search google for /i.test(text)) {
+  const query = text.replace(/^search google for /i, "");
+  googleSearch(query);
+  speak("Searching Google for " + query);
+  processing = false;
+  return;
+  }
   processing = true;
 
   document.getElementById("status").innerText =
