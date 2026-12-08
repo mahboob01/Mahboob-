@@ -210,11 +210,13 @@ recognition.maxAlternatives = 1;
   };
 
   recognition.onresult = (event) => {
-    let text = event.results[0][0].transcript;
+    let text = event.results[0][0].transcript.trim();
 
-    document.getElementById("userText").innerText = text;
+if (text.length < 3) return;
 
-    answer(text);
+document.getElementById("userText").innerText = text;
+
+answer(text);
   };
 
   recognition.onerror = (event) => {
