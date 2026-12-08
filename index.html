@@ -263,8 +263,9 @@ async function answer(text) {
     });
 
     const data = await res.json();
-    document.getElementById("status").innerText =
-  "● AI TIME: " + (Date.now() - startTime) + " ms";
+    const elapsed = Date.now() - startTime;
+document.getElementById("reply").innerText =
+  "AI took " + (elapsed / 1000).toFixed(2) + " seconds\n\n" + data.reply;
 
     if (!res.ok) {
       throw new Error(data.error || "AI error");
