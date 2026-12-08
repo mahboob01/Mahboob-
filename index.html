@@ -239,13 +239,6 @@ function beginListeningCycle() {
 
 async function answer(text) {
   if (processing) return;
-  if (/^search google for /i.test(text)) {
-  const query = text.replace(/^search google for /i, "");
-  googleSearch(query);
-  speak("Searching Google for " + query);
-  processing = false;
-  return;
-  }
   processing = true;
 
   document.getElementById("status").innerText =
@@ -255,8 +248,7 @@ async function answer(text) {
     "JARVIS is thinking...";
 
   try {
-    saveMemory(text, reply);
-    const res = await fetch(AI_ENDPOINT, {
+    const res = await fetch(AI_ENDPOINT, { 
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -312,6 +304,7 @@ chatHistory.push({
 
     document.getElementById("status").innerText =
       "● CONNECTION ERROR";
+    console.error("JARVIS ERROR:", err);
 
     processing = false;
 
