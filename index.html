@@ -210,20 +210,14 @@ recognition.maxAlternatives = 1;
   };
 
   recognition.onresult = (event) => {
-    let text = event.results[0][0].transcript.trim();
+  let text = event.results[0][0].transcript.trim();
 
-let text = event.results[0][0].transcript.trim();
+  if (text.length < 3) return;
 
-if (text.length < 3) return;
+  document.getElementById("userText").innerText = text;
 
-document.getElementById("userText").innerText = text;
-
-answer(text);
-
-document.getElementById("userText").innerText = text;
-
-answer(text);
-  };
+  answer(text);
+};
 
   recognition.onerror = (event) => {
     if (event.error === "not-allowed") {
